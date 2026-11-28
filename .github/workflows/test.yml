@@ -1,0 +1,76 @@
+name: Test install
+
+# Installs kstep with Scoop on a clean Windows runner from the checked-out manifest and runs it. NOTE: this workflow has never
+# run (no GitHub repository yet, no Windows machine tried). It is skipped while the manifest is the 0.0.0 placeholder.
+on:
+  push:
+    paths:
+      - "bucket/**"
+      - ".github/workflows/test.yml"
+  pull_request:
+    paths:
+      - "bucket/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Is the manifest a placeholder?
+        id: ph
+        shell: pwsh
+        run: |
+          $v = (Get-Content bucket/kstep.json -Raw | ConvertFrom-Json).version
+          if ($v -eq '0.0.0') {
+            "skip=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            Write-Host "::notice::manifest is the 0.0.0 placeholder; the install test is skipped"
+          } else {
+            "skip=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          }
+
+      # get.scoop.sh is the official installation route of Scoop; its script is executed, trust is Scoop's.
+      - name: Install Scoop
+        if: steps.ph.outputs.skip == 'false'
+        shell: pwsh
+        run: |
+          Invoke-RestMethod -Uri https://get.scoop.sh -OutFile install-scoop.ps1
+          ./install-scoop.ps1 -RunAsAdmin
+          "$HOME\scoop\shims" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Install kstep from the manifest of this checkout
+        if: steps.ph.outputs.skip == 'false'
+        shell: pwsh
+        run: |
+          scoop bucket add java
+          scoop install "$env:GITHUB_WORKSPACE\bucket\kstep.json"
+          scoop list
+
+      - name: Run kstep
+        if: steps.ph.outputs.skip == 'false'
+        shell: pwsh
+        run: |
+          kstep --version
+          $found = Get-Command kstep -ErrorAction SilentlyContinue
+          if (-not $found) { throw "kstep is not on PATH" }
+          kstep --help
+          # Export smoke test with the fixture of the same release (fixed host, version taken from the manifest).
+          $v = (Get-Content bucket/kstep.json -Raw | ConvertFrom-Json).version
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/kstep-lang/kSTEP/v$v/kstep-tests/src/test/resources/hello-assembly.kstep.kts" -OutFile hello.kstep.kts
+          kstep export hello.kstep.kts --out hello.step
+          if ((Get-Content hello.step -TotalCount 1).Trim() -ne 'ISO-10303-21;') { throw "export did not produce a STEP file" }
+
+      - name: Uninstall
+        if: steps.ph.outputs.skip == 'false'
+        shell: pwsh
+        run: |
+          scoop uninstall kstep
+          if (Get-Command kstep -ErrorAction SilentlyContinue) { throw "kstep is still on PATH" }

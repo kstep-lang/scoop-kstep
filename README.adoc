@@ -1,0 +1,45 @@
+= scoop-kstep
+:toc:
+
+A https://scoop.sh[Scoop] bucket for https://kstep.dev[kSTEP], the STEP (ISO 10303) standard as a Kotlin DSL.
+
+NOTE: This bucket is prepared, not published (no GitHub repository yet), and has *never been run on Windows*. The manifest is a
+placeholder (`0.0.0`, all-zero hash) until the update workflow or `scripts/update-manifest.sh` has run once. Do not install it before.
+
+== Install
+
+[source,powershell]
+----
+scoop bucket add java
+scoop bucket add kstep https://github.com/kstep-lang/scoop-kstep
+scoop install kstep
+kstep --version
+----
+
+`kstep` is an alias for `kstep-cli.bat` of the JVM-only distribution (`kstep-cli-<version>.zip` of the kSTEP release). The
+package depends on `java/temurin21-jre` (the `java` bucket).
+
+== How it works
+
+* `bucket/kstep.json` is the manifest. URL, `extract_dir` and hash are written by `scripts/update-manifest.sh` from the release
+  list of `kstep-lang/kSTEP`, never typed by hand.
+* Every kSTEP release up to 1.0 is a pre-release and there is no "latest" release. Scoop's `checkver.github` and
+  `gh release view` without a tag find nothing, so the updater reads the release list, ignores drafts and every tag that is not a
+  plain `vMAJOR.MINOR.PATCH`, and takes the highest version. The hash is the SHA-256 digest GitHub reports for the zip (no download),
+  cross-checked against the published `.sha256` file. A downgrade, or a changed zip under an existing version, is refused.
+* `.github/workflows/update.yml` runs every six hours (and on demand, and on `repository_dispatch` `kstep-release`, whose payload is
+  ignored). kSTEP does not send that event; the cron is enough.
+* `scripts/check-manifest.sh` checks the structure of the manifest, `scripts/test-update-manifest.sh` is an offline self-test.
+
+== Limits
+
+* JVM-only: *no geometry on Windows* (OCCT is not available there). `import`, geometry export and constraint solving report
+  "unavailable".
+* Windows is untested: neither this manifest nor `.github/workflows/test.yml` has ever run.
+* The launcher uses `JAVA_HOME` if it is set. A `JAVA_HOME` pointing at a JDK older than 21 fails with
+  `UnsupportedClassVersionError`; unset it or point it at JDK 21.
+* The Scoop JSON schema check is not part of the scripts (it runs only if `check-jsonschema` and `SCOOP_SCHEMA` are available).
+
+== Licence
+
+Apache License 2.0, see `LICENSE`. The kSTEP name belongs to the kSTEP project.

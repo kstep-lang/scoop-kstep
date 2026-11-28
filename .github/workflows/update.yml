@@ -1,0 +1,52 @@
+name: Update manifest
+
+# Keeps bucket/kstep.json on the highest published kSTEP release (every 0.x release is a pre-release, so the release LIST is
+# read, not "latest"). Runs every six hours and on demand; repository_dispatch (kstep-release) is only a trigger: its payload
+# is ignored, update-manifest.sh reads the releases itself. Commits only when the manifest changed.
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [kstep-release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bucket-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Self-test the scripts
+        run: bash scripts/test-update-manifest.sh
+
+      - name: Update manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/update-manifest.sh
+
+      - name: Check manifest
+        run: bash scripts/check-manifest.sh bucket/kstep.json
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- bucket/kstep.json; then
+            echo "Manifest is current."
+            exit 0
+          fi
+          version="$(jq -r .version bucket/kstep.json)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/kstep.json
+          git commit -m "kstep: update to ${version}"
+          git push
