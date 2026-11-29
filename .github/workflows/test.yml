@@ -1,4 +1,5 @@
 name: Test install
+# Touched in the last pushed commit so that GitHub registers the workflow after the first push.
 
 # Installs kstep with Scoop on a clean Windows runner from the checked-out manifest and runs it. NOTE: this workflow has never
 # run (no GitHub repository yet, no Windows machine tried). It is skipped while the manifest is the 0.0.0 placeholder.
