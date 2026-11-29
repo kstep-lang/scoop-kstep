@@ -1,13 +1,12 @@
 {
-  "##": "Placeholder: version 0.0.0 and an all-zero hash until the first update run; do not install. Windows is untested; no geometry (OCCT) on Windows.",
-  "version": "0.0.0",
+  "version": "0.6.0",
   "description": "kSTEP: STEP (ISO 10303) as a Kotlin DSL, command-line tool (JVM-only, no geometry; needs Java 21)",
   "homepage": "https://kstep.dev",
   "license": "Apache-2.0",
   "depends": "java/temurin21-jre",
-  "url": "https://github.com/kstep-lang/kSTEP/releases/download/v0.0.0/kstep-cli-0.0.0.zip",
-  "hash": "0000000000000000000000000000000000000000000000000000000000000000",
-  "extract_dir": "kstep-cli-0.0.0",
+  "url": "https://github.com/kstep-lang/kSTEP/releases/download/v0.6.0/kstep-cli-0.6.0.zip",
+  "hash": "702cb61e8f6c0e7d26619abc90e211692c3024978b889c7799501b0070b6ce7a",
+  "extract_dir": "kstep-cli-0.6.0",
   "bin": [
     [
       "bin\\kstep-cli.bat",
