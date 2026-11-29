@@ -3,8 +3,7 @@
 
 A https://scoop.sh[Scoop] bucket for https://kstep.dev[kSTEP], the STEP (ISO 10303) standard as a Kotlin DSL.
 
-NOTE: This bucket is prepared, not published (no GitHub repository yet), and has *never been run on Windows*. The manifest is a
-placeholder (`0.0.0`, all-zero hash) until the update workflow or `scripts/update-manifest.sh` has run once. Do not install it before.
+NOTE: The bucket is public and the manifest was set to 0.6.0 by the update workflow on 2026-11-29 (the hash equals the release digest), but it has *never been run on Windows*. The bucket polls the kSTEP releases every six hours; no token is needed.
 
 == Install
 
