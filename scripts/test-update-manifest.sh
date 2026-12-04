@@ -26,7 +26,8 @@ rel() {
   fi
 }
 list() { jq -s . ; }   # stdin: JSON objects -> array
-fresh() { cp "$ROOT/bucket/kstep.json" "$WORK/m.json"; }
+# The bucket manifest moves with every release; the tests start from the placeholder version regardless.
+fresh() { jq --indent 2 '.version = "0.0.0"' "$ROOT/bucket/kstep.json" > "$WORK/m.json"; }
 
 # 1. happy path from the placeholder
 rel v0.5.0 false 0.5.0 "sha256:$H1" | list > "$WORK/r1.json"
