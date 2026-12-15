@@ -3,7 +3,7 @@
 
 A https://scoop.sh[Scoop] bucket for https://kstep.dev[kSTEP], the STEP (ISO 10303) standard as a Kotlin DSL.
 
-NOTE: The bucket is public and the manifest was set to 0.6.0 by the update workflow on 2026-11-29 (the hash equals the release digest), but it has *never been run on Windows*. The bucket polls the kSTEP releases every six hours; no token is needed.
+NOTE: The bucket is public and polls the kSTEP releases every six hours; no token is needed. Installing `kstep` 0.9.1 through Scoop was verified on Windows 11 on 2026-12-15 (`kstep --version`, `export --validate` and a STEP export work).
 
 == Install
 
@@ -14,6 +14,8 @@ scoop bucket add kstep https://github.com/kstep-lang/scoop-kstep
 scoop install kstep
 kstep --version
 ----
+
+The `scoop bucket add java` line is required: without it `scoop install kstep` stops with `Couldn't find manifest for 'temurin21-jre' from 'java' bucket`, because Scoop resolves the dependency before it installs anything. Add the `java` bucket first and run the install again.
 
 `kstep` is an alias for `kstep-cli.bat` of the JVM-only distribution (`kstep-cli-<version>.zip` of the kSTEP release). The
 package depends on `java/temurin21-jre` (the `java` bucket).
