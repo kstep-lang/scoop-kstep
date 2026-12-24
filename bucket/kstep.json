@@ -1,12 +1,12 @@
 {
-  "version": "0.9.3",
+  "version": "0.10.0",
   "description": "kSTEP: STEP (ISO 10303) as a Kotlin DSL, command-line tool (JVM-only, no geometry; needs Java 21)",
   "homepage": "https://kstep.dev",
   "license": "Apache-2.0",
   "depends": "java/temurin21-jre",
-  "url": "https://github.com/kstep-lang/kSTEP/releases/download/v0.9.3/kstep-cli-0.9.3.zip",
-  "hash": "4fb4b16ff97cf470d9a7da79d5d93d3bf72ec19e2953f34b47b07b8658ce257c",
-  "extract_dir": "kstep-cli-0.9.3",
+  "url": "https://github.com/kstep-lang/kSTEP/releases/download/v0.10.0/kstep-cli-0.10.0.zip",
+  "hash": "ac90b5764293f6e2f8ebc713c24f116acf0707722722e5e5e82125640163bf30",
+  "extract_dir": "kstep-cli-0.10.0",
   "bin": [
     [
       "bin\\kstep-cli.bat",
